@@ -1,0 +1,21 @@
+<resources>
+    <string name="ime_symbols" translatable="false">\?123</string>
+    <string name="ime_tap_to_speak">Tap to speak</string>
+    <string name="ime_tap_to_stop">Tap to stop</string>
+    <string name="ime_expand">Show the full keyboard</string>
+    <string name="ime_collapse">Show the small bar</string>
+    <string name="ime_preparing">Getting ready…</string>
+    <string name="ime_listening">Listening in %1$s…</string>
+    <string name="ime_finishing">Finishing…</string>
+    <string name="ime_microphone_busy">The microphone is not available</string>
+    <string name="ime_failed">Speech recognition could not start</string>
+    <string name="ime_no_model">There is no speech model for %1$s</string>
+    <string name="ime_switch_language">%1$s. Switch to %2$s</string>
+    <string name="ime_add_language">%1$s. Add a second language</string>
+    <string name="ime_show_voice">Show the voice panel</string>
+    <string name="ime_other_keyboard">Switch to the previous keyboard</string>
+    <string name="ime_paste">Paste</string>
+    <string name="ime_backspace">Backspace</string>
+    <string name="ime_space">Space</string>
+    <string name="ime_enter">Enter</string>
+</resources>

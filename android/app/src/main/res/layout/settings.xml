@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:accessibilityHeading="true"
+                tools:targetApi="28"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/app_name"
+                android:textColor="@color/settings_text"
+                android:textSize="28sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_setup" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/enable"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/microphone"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/choose"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_try" />
+
+            <EditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/settings_field"
+                android:gravity="top"
+                android:hint="@string/try_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3"
+                android:padding="16dp"
+                android:textColor="@color/settings_text"
+                android:textColorHint="@color/settings_text_secondary"
+                android:textSize="16sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_languages" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/first"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/second"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_models" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <LinearLayout
+                    android:id="@+id/models"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <ProgressBar
+                    android:id="@+id/progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/import_model"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/get_model"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_keyboard" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/vibrate"
+                    layout="@layout/settings_switch" />
+
+                <include
+                    android:id="@+id/listen_on_open"
+                    layout="@layout/settings_switch" />
+
+                <include
+                    android:id="@+id/mini_bar"
+                    layout="@layout/settings_switch" />
+
+                <include
+                    android:id="@+id/return_after"
+                    layout="@layout/settings_switch" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_developer" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/developer"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/source"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/report"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_support" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/star"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/sponsor"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/coffee"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/section_about" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <include
+                    android:id="@+id/version"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/privacy"
+                    layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/licences"
+                    layout="@layout/settings_row" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

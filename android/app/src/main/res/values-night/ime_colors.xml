@@ -1,0 +1,11 @@
+<resources>
+    <color name="ime_background">#1A1A1C</color>
+    <color name="ime_key_fill">#2B2C30</color>
+    <color name="ime_key_pressed">#414247</color>
+    <color name="ime_key_border">#3C3D42</color>
+    <color name="ime_text">#F4F4F5</color>
+    <color name="ime_hint">#A9ACB1</color>
+    <color name="ime_accent">#F28B82</color>
+    <color name="ime_enter">#F4F4F5</color>
+    <color name="ime_on_enter">#2B2C30</color>
+</resources>

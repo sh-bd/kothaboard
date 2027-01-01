@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kothaboard</string>
+    <string name="subtype_label">Voice</string>
+
+    <string name="section_setup">Setup</string>
+    <string name="section_try">Try it</string>
+    <string name="section_languages">Languages</string>
+    <string name="section_models">Speech models</string>
+    <string name="section_keyboard">Keyboard</string>
+    <string name="section_developer">Developer</string>
+    <string name="section_support">Support this project</string>
+    <string name="section_about">About</string>
+
+    <string name="enable_title">Turn on Kothaboard</string>
+    <string name="enable_summary">In Android\'s keyboard list</string>
+    <string name="microphone_title">Allow the microphone</string>
+    <string name="microphone_summary">Used only while you dictate</string>
+    <string name="choose_title">Switch to Kothaboard</string>
+    <string name="choose_summary">As the current keyboard</string>
+    <string name="step_done">Done</string>
+    <string name="step_open">Open</string>
+    <string name="step_allow">Allow</string>
+    <string name="step_choose">Choose</string>
+
+    <string name="try_hint">Tap here and speak</string>
+
+    <string name="first_language">First language</string>
+    <string name="second_language">Second language</string>
+    <string name="no_language">None</string>
+
+    <string name="model_builtin">%s, built in</string>
+    <string name="model_remove">Remove</string>
+    <string name="model_remove_question">Remove %s?</string>
+    <string name="model_remove_message">You can import the file again later.</string>
+    <string name="model_remove_failed">The model could not be removed</string>
+    <string name="model_unpack_failed">The built-in models could not be unpacked: %s</string>
+    <string name="import_title">Import a model file</string>
+    <string name="import_summary">A TinyASR file ending in .tzf or .tzf.gz</string>
+    <string name="import_running">Checking the file…</string>
+    <string name="import_done">Added %s</string>
+    <string name="failed">That did not work</string>
+    <string name="get_title">Get a model</string>
+    <string name="get_summary">Downloads in your browser. Import the file afterwards.</string>
+
+    <string name="vibrate_title">Vibrate on touch</string>
+    <string name="listen_title">Start listening when the keyboard opens</string>
+    <string name="mini_bar_title">Open as a small bar</string>
+    <string name="return_title">Return to the previous keyboard after speaking</string>
+
+    <string name="developer_title" translatable="false">sh-bd</string>
+    <string name="developer_summary">GitHub profile</string>
+    <string name="source_title">Source code</string>
+    <string name="source_summary" translatable="false">github.com/sh-bd/kothaboard</string>
+    <string name="report_title">Report a problem</string>
+    <string name="report_summary">Opens GitHub issues</string>
+
+    <string name="star_title">Star on GitHub</string>
+    <string name="star_summary">Helps other people find the project</string>
+    <string name="sponsor_title">Sponsor</string>
+    <string name="sponsor_summary">Fund the work on Kothaboard</string>
+    <string name="coffee_title">Buy me a coffee</string>
+    <string name="coffee_summary">A one-time thank you</string>
+
+    <string name="version_title">Version</string>
+    <string name="privacy_title">Works offline</string>
+    <string name="privacy_summary">Speech is recognized on this phone. Kothaboard has no internet permission.</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_summary">Kothaboard is open source under Apache 2.0</string>
+
+    <string name="no_app">No app on this phone can open this</string>
+</resources>

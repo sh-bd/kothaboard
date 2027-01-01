@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="ime_bar_height">38dp</dimen>
+    <dimen name="ime_key_height">40dp</dimen>
+    <dimen name="ime_page_height">136dp</dimen>
+    <dimen name="ime_text">17sp</dimen>
+    <dimen name="ime_text_digit">19sp</dimen>
+</resources>
