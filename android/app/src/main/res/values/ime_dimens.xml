@@ -15,4 +15,7 @@
     <dimen name="ime_text_small">14sp</dimen>
     <dimen name="ime_text_status">15sp</dimen>
     <dimen name="ime_text_hint">11sp</dimen>
+    <dimen name="ime_clip_height">88sp</dimen>
+    <dimen name="ime_clip_padding">9dp</dimen>
+    <dimen name="ime_clip_pin">18dp</dimen>
 </resources>

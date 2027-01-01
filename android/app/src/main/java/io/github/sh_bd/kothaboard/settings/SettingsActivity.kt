@@ -20,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.sh_bd.kothaboard.BuildConfig
 import io.github.sh_bd.kothaboard.R
+import io.github.sh_bd.kothaboard.core.ClipHistory
 import io.github.sh_bd.kothaboard.core.Model
 import io.github.sh_bd.kothaboard.core.Models
 import io.github.sh_bd.kothaboard.core.Preferences
@@ -209,6 +210,10 @@ class SettingsActivity : Activity() {
         switch(R.id.listen_on_open, R.string.listen_title, preferences.listenOnOpen) { preferences.listenOnOpen = it }
         switch(R.id.mini_bar, R.string.mini_bar_title, preferences.miniBar) { preferences.miniBar = it }
         switch(R.id.return_after, R.string.return_title, preferences.returnAfter) { preferences.returnAfter = it }
+        switch(R.id.clip_history, R.string.clip_history_title, preferences.clipHistory) {
+            preferences.clipHistory = it
+            if (!it) ClipHistory(this).clear()
+        }
     }
 
     private fun switch(id: Int, title: Int, checked: Boolean, onChange: (Boolean) -> Unit) {

@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.TypedValue
@@ -14,9 +15,9 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.Space
 import android.widget.TextView
 import io.github.sh_bd.kothaboard.R
+import io.github.sh_bd.kothaboard.core.Clip
 import io.github.sh_bd.kothaboard.core.Models
 import io.github.sh_bd.kothaboard.core.padForSystemBars
 
@@ -31,11 +32,18 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         fun endDrag(completed: Boolean)
         fun enter()
         fun paste()
+        // Null when the history is off or the phone is locked.
+        fun clips(): List<Clip>?
+        fun pinClip(clip: Clip)
+        fun removeClip(clip: Clip)
+        fun clearClips()
         fun toggleVoice()
         fun toggleLanguage()
         fun otherKeyboard()
         fun chooseKeyboard()
     }
+
+    private enum class Page { VOICE, SYMBOLS, CLIPS }
 
     private val gap = resources.getDimensionPixelSize(R.dimen.ime_gap)
     private val eraser = drag(R.dimen.ime_word_step, R.dimen.ime_word_step, bothWays = false) { actions.selectBack(-it) }
@@ -45,23 +53,52 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
     private val question = mark { question }
     private val comma = mark { comma }
     private val stop = mark { stop }
-    private val page = KeyView(context, bold = true, size = R.dimen.ime_text_small) { act { showSymbols(!symbolsShown) } }
+    private val pageKey = KeyView(context, bold = true, size = R.dimen.ime_text_small) { act { showPage(if (shown == Page.SYMBOLS) Page.VOICE else Page.SYMBOLS) } }
     private val currency = key { type(symbols.currency) }
     private val languages = chip { actions.toggleLanguage() }
     private val miniLanguage = KeyView(context, bold = true, size = R.dimen.ime_text_small) { act(actions::toggleLanguage) }
     private val collapse = iconKey(R.drawable.ic_key_collapse, R.string.ime_collapse) { showMiniBar(true) }
+    private val clipboard = iconKey(R.drawable.ic_key_clipboard, R.string.ime_clipboard, long = actions::paste) { toggleClips() }
+    private val clipTitle = TextView(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setTextColor(context.getColor(R.color.ime_text))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.ime_text_status))
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    private val clear = chip(::clearClips)
     private val panel = VoicePanel(context, flat = false) { act(actions::toggleVoice) }
     private val miniPanel = VoicePanel(context, flat = true) { act(actions::toggleVoice) }
     private val topBar = topBar()
     private val miniBar = miniBar()
     private val voicePage = voicePage()
     private val symbolPage = symbolPage()
+    private val clipPage = ClipPage(context, object : ClipPage.Actions {
+        override fun choose(clip: Clip) = act {
+            actions.type(clip.text)
+            showPage(Page.VOICE)
+        }
+
+        override fun pin(clip: Clip) = act {
+            actions.pinClip(clip)
+            refreshClips()
+        }
+
+        override fun remove(clip: Clip) = act {
+            actions.removeClip(clip)
+            refreshClips()
+        }
+
+        override fun onHold() = act {}
+    })
     private val pages = FrameLayout(context).apply {
         addView(voicePage)
         addView(symbolPage)
+        addView(clipPage)
     }
     private var symbols = Symbols(List(10) { it.toString() }, ".", ",", "?", "€")
-    private var symbolsShown = false
+    private var shown = Page.VOICE
+    private var isClearing = false
     var vibrate = true
 
     init {
@@ -74,7 +111,7 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         addRow(R.dimen.ime_bar_height, topBar)
         addRow(R.dimen.ime_page_height, pages)
         addRow(R.dimen.ime_key_height, miniBar)
-        addRow(R.dimen.ime_key_height, row(listOf(page to 1.4f, question to 1.1f, comma to 1.1f, space() to 4f, stop to 1.2f, enter() to 1.6f)))
+        addRow(R.dimen.ime_key_height, row(listOf(pageKey to 1.4f, question to 1.1f, comma to 1.1f, space() to 4f, stop to 1.2f, enter() to 1.6f)))
         reset(mini = false)
     }
 
@@ -110,22 +147,66 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
 
     // Back to how the keyboard looks when it opens.
     fun reset(mini: Boolean) {
-        collapse.visibility = if (mini) VISIBLE else GONE
-        showSymbols(false)
+        show(collapse, mini)
+        showPage(Page.VOICE)
         showMiniBar(mini)
     }
 
     private fun showMiniBar(show: Boolean) {
-        miniBar.visibility = if (show) VISIBLE else GONE
-        listOf(topBar, pages, page).forEach { it.visibility = if (show) GONE else VISIBLE }
+        show(miniBar, show)
+        listOf(topBar, pages, pageKey).forEach { show(it, !show) }
     }
 
-    private fun showSymbols(show: Boolean) {
-        symbolsShown = show
-        symbolPage.visibility = if (show) VISIBLE else GONE
-        voicePage.visibility = if (show) GONE else VISIBLE
-        page.label = context.getString(R.string.ime_symbols)
-        if (show) page.setIcon(R.drawable.ic_key_mic, R.string.ime_show_voice) else page.clearIcon()
+    // Shows texts copied or changed while the page is open.
+    fun refreshClips() {
+        if (shown != Page.CLIPS) return
+        clipPage.show(actions.clips().orEmpty())
+        askToClear(false)
+    }
+
+    private fun toggleClips() {
+        when {
+            shown == Page.CLIPS -> showPage(Page.VOICE)
+            actions.clips() == null -> actions.paste()
+            else -> showPage(Page.CLIPS)
+        }
+    }
+
+    // The first tap asks, the second one clears.
+    private fun clearClips() {
+        if (!isClearing) return askToClear(true)
+        actions.clearClips()
+        refreshClips()
+    }
+
+    private fun askToClear(ask: Boolean) {
+        isClearing = ask
+        clear.setText(if (ask) R.string.ime_clear_sure else R.string.ime_clear)
+    }
+
+    private fun showPage(page: Page) {
+        shown = page
+        val symbols = page == Page.SYMBOLS
+        val clips = page == Page.CLIPS
+        show(voicePage, page == Page.VOICE)
+        show(symbolPage, symbols)
+        show(clipPage, clips)
+        show(languages, !clips)
+        show(clear, clips)
+        clipTitle.text = if (clips) context.getString(R.string.ime_clipboard) else ""
+        clipboard.setBackgroundResource(if (clips) R.drawable.ime_key_enter else R.drawable.ime_key)
+        clipboard.setIcon(
+            R.drawable.ic_key_clipboard, if (clips) R.string.ime_close_clips else R.string.ime_clipboard,
+            if (clips) R.color.ime_on_enter else R.color.ime_text,
+        )
+        pageKey.label = context.getString(R.string.ime_symbols)
+        if (symbols) pageKey.setIcon(R.drawable.ic_key_mic, R.string.ime_show_voice) else pageKey.clearIcon()
+        clipPage.scrollTo(0, 0)
+        if (clips) refreshClips() else clipPage.show(emptyList())
+    }
+
+    private fun show(view: View, visible: Boolean) {
+        view.visibility = if (visible) VISIBLE else GONE
     }
 
     private fun short(code: String) = Models.base(code).uppercase()
@@ -184,10 +265,11 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         val square = resources.getDimensionPixelSize(R.dimen.ime_bar_height)
         val spaced = { width: Int -> LayoutParams(width, MATCH_PARENT).apply { setMargins(gap, gap, gap, gap) } }
         addView(iconKey(R.drawable.ic_key_keyboard, R.string.ime_other_keyboard, long = actions::chooseKeyboard) { actions.otherKeyboard() }, spaced(square))
-        addView(iconKey(R.drawable.ic_key_clipboard, R.string.ime_paste) { actions.paste() }, spaced(square))
+        addView(clipboard, spaced(square))
         addView(collapse, spaced(square))
-        addView(Space(context), LayoutParams(0, MATCH_PARENT, 1f))
+        addView(clipTitle, LayoutParams(0, MATCH_PARENT, 1f).apply { marginStart = 2 * gap })
         addView(languages, spaced(WRAP_CONTENT))
+        addView(clear, spaced(WRAP_CONTENT))
     }
 
     private fun miniBar() = row(
