@@ -78,6 +78,7 @@ class KeyView(
 
     init {
         isClickable = true
+        isLongClickable = onLongPress != null
         setBackgroundResource(R.drawable.ime_key)
     }
 
@@ -131,6 +132,12 @@ class KeyView(
     override fun performClick(): Boolean {
         super.performClick()
         onPress()
+        return true
+    }
+
+    // For accessibility services; touches are timed here instead.
+    override fun performLongClick(): Boolean {
+        onLongPress?.invoke(this) ?: return super.performLongClick()
         return true
     }
 

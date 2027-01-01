@@ -46,6 +46,15 @@ class Preferences(context: Context) {
         get() = flag(RETURN_AFTER)
         set(value) = put(RETURN_AFTER, value)
 
+    var clipHistory: Boolean
+        get() = flag(CLIP_HISTORY, true)
+        set(value) = put(CLIP_HISTORY, value)
+
+    // When the last text that the history has seen was copied.
+    var lastCopy: Long
+        get() = store.getLong(LAST_COPY, 0)
+        set(value) = store.edit().putLong(LAST_COPY, value).apply()
+
     // Android has shown its microphone question and the user said no.
     var microphoneRefused: Boolean
         get() = flag(MICROPHONE_REFUSED)
@@ -69,6 +78,8 @@ class Preferences(context: Context) {
         const val LISTEN_ON_OPEN = "listen_on_open"
         const val MINI_BAR = "mini_bar"
         const val RETURN_AFTER = "return_after"
+        const val CLIP_HISTORY = "clip_history"
+        const val LAST_COPY = "last_copy"
         const val MICROPHONE_REFUSED = "microphone_refused"
     }
 }

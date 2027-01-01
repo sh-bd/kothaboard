@@ -47,6 +47,7 @@
     <string name="listen_title">Start listening when the keyboard opens</string>
     <string name="mini_bar_title">Open as a small bar</string>
     <string name="return_title">Return to the previous keyboard after speaking</string>
+    <string name="clip_history_title">Keep a clipboard history for 24 hours</string>
 
     <string name="developer_title" translatable="false">sh-bd</string>
     <string name="developer_summary">GitHub profile</string>

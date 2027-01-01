@@ -133,6 +133,10 @@
                 <include
                     android:id="@+id/return_after"
                     layout="@layout/settings_switch" />
+
+                <include
+                    android:id="@+id/clip_history"
+                    layout="@layout/settings_switch" />
             </LinearLayout>
 
             <TextView

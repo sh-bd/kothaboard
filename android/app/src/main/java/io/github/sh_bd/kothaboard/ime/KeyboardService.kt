@@ -1,6 +1,7 @@
 package io.github.sh_bd.kothaboard.ime
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,6 +12,8 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import io.github.sh_bd.kothaboard.R
+import io.github.sh_bd.kothaboard.core.Clip
+import io.github.sh_bd.kothaboard.core.ClipHistory
 import io.github.sh_bd.kothaboard.core.Preferences
 import io.github.sh_bd.kothaboard.core.paintNavigationBar
 import io.github.sh_bd.kothaboard.settings.SettingsActivity
@@ -18,6 +21,11 @@ import io.github.sh_bd.kothaboard.settings.SettingsActivity
 class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Host {
     private lateinit var preferences: Preferences
     private lateinit var dictation: Dictation
+    private lateinit var history: ClipHistory
+    private val onCopy = ClipboardManager.OnPrimaryClipChangedListener {
+        history.record()
+        keyboard?.refreshClips()
+    }
     private val editor = Editor(this)
     private var keyboard: KeyboardView? = null
     private var symbols: Symbols? = null
@@ -34,9 +42,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
         super.onCreate()
         preferences = Preferences(this)
         dictation = Dictation(this, this)
+        history = ClipHistory(this)
+        clipboard().addPrimaryClipChangedListener(onCopy)
     }
 
     override fun onDestroy() {
+        clipboard().removePrimaryClipChangedListener(onCopy)
         dictation.destroy()
         super.onDestroy()
     }
@@ -61,6 +72,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        // Copied while another keyboard was in use.
+        history.record()
         keyboard?.vibrate = preferences.vibrate
         showLanguage()
         if (restarting && !isNewField) return
@@ -107,9 +120,21 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
     override fun enter() = press { editor.enter() }
 
     override fun paste() {
-        val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return
-        val text = if (clip.itemCount > 0) clip.getItemAt(0).text else null
-        if (!text.isNullOrEmpty()) type(text.toString())
+        history.latest()?.takeIf { it.isNotEmpty() }?.let(::type)
+    }
+
+    override fun clips(): List<Clip>? = if (preferences.clipHistory && !isLocked()) history.all() else null
+
+    override fun pinClip(clip: Clip) {
+        history.pin(clip)
+    }
+
+    override fun removeClip(clip: Clip) {
+        history.remove(clip)
+    }
+
+    override fun clearClips() {
+        history.clear()
     }
 
     override fun toggleVoice() {
@@ -201,6 +226,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
 
     private fun openSettings() =
         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    // Others may hold a locked phone, for example to answer a notification.
+    private fun isLocked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+
+    private fun clipboard() = getSystemService(ClipboardManager::class.java)
 
     private fun manager() = getSystemService(InputMethodManager::class.java)
 

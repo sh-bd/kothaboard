@@ -11,6 +11,7 @@ An open-source, voice-first keyboard for Android. You speak and it types, and yo
 - **Two languages, one tap apart.** English (with Russian and Ukrainian) and Bangla are built in, and either can be removed. Import a model for any other language and switch with the button on the keyboard.
 - **More than 70 languages** through the [TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR/tree/main/models), about 30 to 40 MB each.
 - **A number pad in the digits of the language in use**, punctuation, a symbols page and paste. There is no letter layout: the keyboard button takes you back to your previous keyboard.
+- **A clipboard history** of the last 20 texts, kept for 24 hours and only on the phone. Pin the ones you need often.
 - **Backspace that swipes**: hold it to delete letters, or drag left from it to select whole words and lift to delete them.
 - **Space that moves the cursor**: drag left or right from it. The cursor never stops inside a joined letter.
 - **A small bar instead of the full keyboard**, if you like: switch to it from your usual keyboard, speak, and it takes you back when you stop.
@@ -25,11 +26,21 @@ An open-source, voice-first keyboard for Android. You speak and it types, and yo
 |---|---|
 | `?`, `,` and the full stop | The small mark in the corner |
 | Backspace | Keeps deleting |
+| Clipboard (a tap opens the history) | Pastes the last copied text |
 | Space, or the keyboard button | Choose another keyboard |
 
 Drag left from Backspace to select whole words, and lift to delete them. Dragging back to the right deselects them.
 
 Drag left or right from Space to move the cursor.
+
+### The clipboard history
+
+Tap the clipboard button to open it, and tap a card to write its text. Hold a card to pin or delete it. **Clear** removes everything that is not pinned.
+
+- Passwords and other texts that an app marks as sensitive are left out, and so are pictures and texts of more than 50 KB.
+- The history does not open while the phone is locked. The button pastes instead, as it does when the history is off.
+- Android shows the clipboard only to the keyboard in use. Of the texts copied while you use another keyboard, only the last one is kept.
+- To turn it off, open the app and switch off **Keep a clipboard history for 24 hours** under **Keyboard**. This also clears everything that is not pinned.
 
 ### The small bar
 
@@ -78,7 +89,7 @@ cargo run --release -p kothaboard-core --example transcribe -- bn.tzf.gz silero_
 
 | Folder | What it holds |
 |---|---|
-| `core/` | Rust: live dictation, model import and checks, language rules. No Android code. |
+| `core/` | Rust: live dictation, model import and checks, language rules, the clipboard history. No Android code. |
 | `android/native/` | Rust: the JNI bridge between `core/` and the app |
 | `android/app/` | Kotlin: the keyboard, the microphone and the settings screen |
 | `vendor/` | The TinyASR library source, unmodified |

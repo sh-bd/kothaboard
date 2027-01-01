@@ -14,8 +14,16 @@
     <string name="ime_add_language">%1$s. Add a second language</string>
     <string name="ime_show_voice">Show the voice panel</string>
     <string name="ime_other_keyboard">Switch to the previous keyboard</string>
-    <string name="ime_paste">Paste</string>
     <string name="ime_backspace">Backspace</string>
     <string name="ime_space">Space</string>
     <string name="ime_enter">Enter</string>
+    <string name="ime_clipboard">Clipboard</string>
+    <string name="ime_close_clips">Close the clipboard history</string>
+    <string name="ime_no_clips">Texts you copy show up here</string>
+    <string name="ime_clear">Clear</string>
+    <string name="ime_clear_sure">Tap again to clear</string>
+    <string name="ime_pin">Pin</string>
+    <string name="ime_unpin">Unpin</string>
+    <string name="ime_pinned">Pinned</string>
+    <string name="ime_delete">Delete</string>
 </resources>
