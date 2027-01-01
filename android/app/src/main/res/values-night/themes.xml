@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Kothaboard" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/settings_accent</item>
+        <item name="android:windowBackground">@color/settings_background</item>
+        <item name="android:textColorPrimary">@color/settings_text</item>
+        <item name="android:textColorSecondary">@color/settings_text_secondary</item>
+        <item name="android:statusBarColor">@color/settings_background</item>
+    </style>
+</resources>

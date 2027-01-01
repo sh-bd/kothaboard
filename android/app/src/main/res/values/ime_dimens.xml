@@ -1,0 +1,18 @@
+<resources>
+    <dimen name="ime_gap">2.5dp</dimen>
+    <dimen name="ime_bar_height">44dp</dimen>
+    <dimen name="ime_key_height">48dp</dimen>
+    <dimen name="ime_page_height">204dp</dimen>
+    <dimen name="ime_bar">5dp</dimen>
+    <dimen name="ime_icon">22dp</dimen>
+    <dimen name="ime_word_step">24dp</dimen>
+    <dimen name="ime_cursor_start">16dp</dimen>
+    <dimen name="ime_cursor_step">9dp</dimen>
+    <dimen name="ime_hint_inset">9dp</dimen>
+    <dimen name="ime_chip_padding">16dp</dimen>
+    <dimen name="ime_text">20sp</dimen>
+    <dimen name="ime_text_digit">24sp</dimen>
+    <dimen name="ime_text_small">14sp</dimen>
+    <dimen name="ime_text_status">15sp</dimen>
+    <dimen name="ime_text_hint">11sp</dimen>
+</resources>

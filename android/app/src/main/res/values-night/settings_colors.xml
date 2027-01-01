@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="settings_background">#1B1C1E</color>
+    <color name="settings_card">#26272A</color>
+    <color name="settings_outline">#5C5F65</color>
+    <color name="settings_text">#F1F1F1</color>
+    <color name="settings_text_secondary">#A9ACB1</color>
+    <color name="settings_accent">#F28B82</color>
+</resources>
