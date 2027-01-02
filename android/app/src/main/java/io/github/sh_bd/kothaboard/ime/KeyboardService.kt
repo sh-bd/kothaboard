@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -14,14 +16,17 @@ import android.view.inputmethod.InputMethodManager
 import io.github.sh_bd.kothaboard.R
 import io.github.sh_bd.kothaboard.core.Clip
 import io.github.sh_bd.kothaboard.core.ClipHistory
+import io.github.sh_bd.kothaboard.core.CrashLog
 import io.github.sh_bd.kothaboard.core.Preferences
 import io.github.sh_bd.kothaboard.core.paintNavigationBar
 import io.github.sh_bd.kothaboard.settings.SettingsActivity
+import kotlin.concurrent.thread
 
 class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Host {
     private lateinit var preferences: Preferences
     private lateinit var dictation: Dictation
     private lateinit var history: ClipHistory
+    private lateinit var crashes: CrashLog
     private val onCopy = ClipboardManager.OnPrimaryClipChangedListener {
         history.record()
         keyboard?.refreshClips()
@@ -43,6 +48,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
         preferences = Preferences(this)
         dictation = Dictation(this, this)
         history = ClipHistory(this)
+        crashes = CrashLog(this)
+        thread(name = "crashes") {
+            crashes.collect()
+            Handler(Looper.getMainLooper()).post(::showCrash)
+        }
         clipboard().addPrimaryClipChangedListener(onCopy)
     }
 
@@ -75,6 +85,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
         // Copied while another keyboard was in use.
         history.record()
         keyboard?.vibrate = preferences.vibrate
+        showCrash()
         showLanguage()
         if (restarting && !isNewField) return
         error = null
@@ -135,6 +146,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
 
     override fun clearClips() {
         history.clear()
+    }
+
+    override fun reportCrash() {
+        dismissCrash()
+        openSettings { putExtra(SettingsActivity.SHOW_CRASH, true) }
+    }
+
+    override fun dismissCrash() {
+        crashes.dismiss()
+        showCrash()
     }
 
     override fun toggleVoice() {
@@ -216,6 +237,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
         keyboard?.setLanguage(current, other(), symbols)
     }
 
+    private fun showCrash() {
+        keyboard?.showCrash(crashes.isNew)
+    }
+
     private fun showState() {
         keyboard?.setState(dictation.state, preferences.current, error)
     }
@@ -224,8 +249,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Actions, Dictation.Ho
 
     private fun canRecord() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-    private fun openSettings() =
-        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    private fun openSettings(extras: Intent.() -> Unit = {}) =
+        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply(extras))
 
     // Others may hold a locked phone, for example to answer a notification.
     private fun isLocked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked

@@ -156,6 +156,11 @@
                 <include
                     android:id="@+id/report"
                     layout="@layout/settings_row" />
+
+                <include
+                    android:id="@+id/crash"
+                    layout="@layout/settings_row"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

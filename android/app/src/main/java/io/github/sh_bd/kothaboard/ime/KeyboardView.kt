@@ -37,6 +37,8 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         fun pinClip(clip: Clip)
         fun removeClip(clip: Clip)
         fun clearClips()
+        fun reportCrash()
+        fun dismissCrash()
         fun toggleVoice()
         fun toggleLanguage()
         fun otherKeyboard()
@@ -59,16 +61,11 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
     private val miniLanguage = KeyView(context, bold = true, size = R.dimen.ime_text_small) { act(actions::toggleLanguage) }
     private val collapse = iconKey(R.drawable.ic_key_collapse, R.string.ime_collapse) { showMiniBar(true) }
     private val clipboard = iconKey(R.drawable.ic_key_clipboard, R.string.ime_clipboard, long = actions::paste) { toggleClips() }
-    private val clipTitle = TextView(context).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        setTextColor(context.getColor(R.color.ime_text))
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.ime_text_status))
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-    }
+    private val clipTitle = title()
     private val clear = chip(::clearClips)
     private val panel = VoicePanel(context, flat = false) { act(actions::toggleVoice) }
     private val miniPanel = VoicePanel(context, flat = true) { act(actions::toggleVoice) }
+    private val crashBar = crashBar()
     private val topBar = topBar()
     private val miniBar = miniBar()
     private val voicePage = voicePage()
@@ -108,6 +105,8 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         setBackgroundColor(context.getColor(R.color.ime_background))
         setPadding(gap, gap, gap, gap)
         padForSystemBars(gap)
+        addRow(R.dimen.ime_bar_height, crashBar)
+        showCrash(false)
         addRow(R.dimen.ime_bar_height, topBar)
         addRow(R.dimen.ime_page_height, pages)
         addRow(R.dimen.ime_key_height, miniBar)
@@ -142,6 +141,8 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
 
     fun setState(state: Dictation.State, language: String, error: String?) =
         listOf(panel, miniPanel).forEach { it.setState(state, language, error) }
+
+    fun showCrash(visible: Boolean) = show(crashBar, visible)
 
     fun setLevel(value: Float) = listOf(panel, miniPanel).forEach { it.setLevel(value) }
 
@@ -250,6 +251,14 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
     private fun enter() = iconKey(R.drawable.ic_key_enter, R.string.ime_enter, tint = R.color.ime_on_enter) { actions.enter() }
         .apply { setBackgroundResource(R.drawable.ime_key_enter) }
 
+    private fun title() = TextView(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setTextColor(context.getColor(R.color.ime_text))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.ime_text_status))
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
     private fun chip(press: () -> Unit) = TextView(context).apply {
         gravity = Gravity.CENTER
         typeface = Typeface.DEFAULT_BOLD
@@ -263,7 +272,6 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
 
     private fun topBar() = LinearLayout(context).apply {
         val square = resources.getDimensionPixelSize(R.dimen.ime_bar_height)
-        val spaced = { width: Int -> LayoutParams(width, MATCH_PARENT).apply { setMargins(gap, gap, gap, gap) } }
         addView(iconKey(R.drawable.ic_key_keyboard, R.string.ime_other_keyboard, long = actions::chooseKeyboard) { actions.otherKeyboard() }, spaced(square))
         addView(clipboard, spaced(square))
         addView(collapse, spaced(square))
@@ -271,6 +279,15 @@ class KeyboardView(context: Context, private val actions: Actions) : LinearLayou
         addView(languages, spaced(WRAP_CONTENT))
         addView(clear, spaced(WRAP_CONTENT))
     }
+
+    private fun crashBar() = LinearLayout(context).apply {
+        val title = title().apply { setText(R.string.ime_crashed) }
+        addView(title, LayoutParams(0, MATCH_PARENT, 1f).apply { marginStart = 4 * gap })
+        addView(chip(actions::reportCrash).apply { setText(R.string.ime_crash_report) }, spaced(WRAP_CONTENT))
+        addView(chip(actions::dismissCrash).apply { setText(R.string.ime_crash_dismiss) }, spaced(WRAP_CONTENT))
+    }
+
+    private fun spaced(width: Int) = LayoutParams(width, MATCH_PARENT).apply { setMargins(gap, gap, gap, gap) }
 
     private fun miniBar() = row(
         listOf(
