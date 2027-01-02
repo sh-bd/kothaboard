@@ -21,6 +21,7 @@ import android.widget.Toast
 import io.github.sh_bd.kothaboard.BuildConfig
 import io.github.sh_bd.kothaboard.R
 import io.github.sh_bd.kothaboard.core.ClipHistory
+import io.github.sh_bd.kothaboard.core.CrashLog
 import io.github.sh_bd.kothaboard.core.Model
 import io.github.sh_bd.kothaboard.core.Models
 import io.github.sh_bd.kothaboard.core.Preferences
@@ -34,8 +35,10 @@ class SettingsActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val models by lazy { Models(this) }
     private val preferences by lazy { Preferences(this) }
+    private val crashes by lazy { CrashLog(this) }
     private val inputMethods by lazy { getSystemService(InputMethodManager::class.java) }
     private val onImportEnd = ::showImport
+    private var crashDialog: AlertDialog? = null
     private var isUnpacking = true
     private var couldAskAgain = false
 
@@ -52,6 +55,13 @@ class SettingsActivity : Activity() {
         ModelImport.onEnd = onImportEnd
         showImport()
         unpackModels()
+        findCrash()
+        if (savedInstanceState == null) answerKeyboard(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        answerKeyboard(intent)
     }
 
     override fun onDestroy() {
@@ -279,6 +289,47 @@ class SettingsActivity : Activity() {
         }
     }
 
+    private fun findCrash() = worker.execute {
+        crashes.collect()
+        runOnUiThread { if (!isDestroyed) showCrashRow() }
+    }
+
+    private fun showCrashRow() {
+        val view = findViewById<View>(R.id.crash)
+        view.visibility = if (crashes.exists) View.VISIBLE else View.GONE
+        if (crashes.exists) row(view, getString(R.string.crash_title), crashes.time, onClick = ::showCrash)
+    }
+
+    // The keyboard asks to show the crash.
+    private fun answerKeyboard(intent: Intent) {
+        // Android repeats the request when the screen is opened from the recent apps.
+        val isRepeated = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (isRepeated || !intent.getBooleanExtra(SHOW_CRASH, false)) return
+        showCrashRow()
+        if (crashes.exists) showCrash()
+    }
+
+    private fun showCrash() {
+        val report = crashes.read()
+        crashDialog?.dismiss()
+        crashDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.crash_title)
+            .setMessage(getString(R.string.crash_message, report))
+            .setPositiveButton(R.string.crash_send) { _, _ -> mail(report) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton(R.string.crash_delete) { _, _ ->
+                crashes.delete()
+                showCrashRow()
+            }
+            .show()
+    }
+
+    // Opens the mail app with the report filled in; the user sends it.
+    private fun mail(report: String) {
+        val subject = Uri.encode(getString(R.string.crash_subject, BuildConfig.VERSION_NAME))
+        open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${crashes.address}?subject=$subject&body=${Uri.encode(report)}")))
+    }
+
     private fun canAskForMicrophone() = shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
 
     private fun openAppPage() =
@@ -310,8 +361,9 @@ class SettingsActivity : Activity() {
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
-    private companion object {
-        const val ASK_MICROPHONE = 1
-        const val PICK_MODEL = 2
+    companion object {
+        const val SHOW_CRASH = "show_crash"
+        private const val ASK_MICROPHONE = 1
+        private const val PICK_MODEL = 2
     }
 }

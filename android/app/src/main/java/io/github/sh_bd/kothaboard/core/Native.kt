@@ -30,6 +30,9 @@ internal object Native {
     @JvmStatic external fun removeClip(file: String, text: String)
     @JvmStatic external fun clearClips(file: String)
 
+    @JvmStatic external fun reportPanics(file: String, header: String)
+    @JvmStatic external fun nativeTrace(tombstone: ByteArray): String
+
     @JvmStatic external fun create(root: String, listener: Listener): Long
     @JvmStatic external fun start(handle: Long, run: Long, language: String)
     @JvmStatic external fun push(handle: Long, pcm: ShortArray, count: Int): Float

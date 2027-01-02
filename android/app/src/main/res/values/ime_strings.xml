@@ -26,4 +26,7 @@
     <string name="ime_unpin">Unpin</string>
     <string name="ime_pinned">Pinned</string>
     <string name="ime_delete">Delete</string>
+    <string name="ime_crashed">Kothaboard stopped</string>
+    <string name="ime_crash_report">Report</string>
+    <string name="ime_crash_dismiss">Dismiss</string>
 </resources>

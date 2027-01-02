@@ -112,7 +112,8 @@ abstract class CargoBuild : DefaultTask() {
                 environment("${variable}_LINKER", compilers.resolve("$clang${minSdk.get()}-clang").path)
                 // TinyASR's 32-bit ARM code is NEON assembly.
                 val neon = if (target.startsWith("armv7")) listOf("-Ctarget-feature=+neon") else emptyList()
-                val flags = listOf("-Clink-arg=-Wl,-z,max-page-size=16384", remap) + neon
+                // The build ID tells which library a crash report is about.
+                val flags = listOf("-Clink-arg=-Wl,-z,max-page-size=16384", "-Clink-arg=-Wl,--build-id", remap) + neon
                 environment.remove("${variable}_RUSTFLAGS")
                 // A list, because Cargo splits the environment variable at spaces.
                 args("--config", "target.$target.rustflags=[${flags.joinToString { "'$it'" }}]")

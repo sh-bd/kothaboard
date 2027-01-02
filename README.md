@@ -52,6 +52,12 @@ Kothaboard has no letters, so it works well beside another keyboard. In the app,
 
 Then switch to Kothaboard with the globe button of your usual keyboard, speak, and tap the bar. Your words are written and your usual keyboard comes back.
 
+### If the app crashes
+
+The keyboard says so the next time it opens. **Report** shows what was noted, and **Write email** opens your own mail app with it filled in. Nothing is sent until you send that email, and you can change the text first.
+
+The report holds the time, the app version, the phone model and processor type, the Android version, the error message, and the thread and place in the code where it stopped. Kothaboard does not add what you said, typed or copied. Later you can find it in the app under **Developer**, and delete it there.
+
 ### Adding a language
 
 1. In the app, tap **Get a model** and choose a language. The file downloads in your browser.
@@ -89,7 +95,7 @@ cargo run --release -p kothaboard-core --example transcribe -- bn.tzf.gz silero_
 
 | Folder | What it holds |
 |---|---|
-| `core/` | Rust: live dictation, model import and checks, language rules, the clipboard history. No Android code. |
+| `core/` | Rust: live dictation, model import and checks, language rules, the clipboard history, crash notes. No Android code. |
 | `android/native/` | Rust: the JNI bridge between `core/` and the app |
 | `android/app/` | Kotlin: the keyboard, the microphone and the settings screen |
 | `vendor/` | The TinyASR library source, unmodified |

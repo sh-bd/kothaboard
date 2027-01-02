@@ -7,6 +7,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
 
     <application
+        android:name=".KothaboardApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

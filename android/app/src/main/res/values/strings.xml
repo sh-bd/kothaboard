@@ -55,6 +55,11 @@
     <string name="source_summary" translatable="false">github.com/sh-bd/kothaboard</string>
     <string name="report_title">Report a problem</string>
     <string name="report_summary">Opens GitHub issues</string>
+    <string name="crash_title">Report the last crash</string>
+    <string name="crash_message">This goes to the developer by email, from your own mail app. You can change it there before you send it.\n\n%s</string>
+    <string name="crash_send">Write email</string>
+    <string name="crash_delete">Delete</string>
+    <string name="crash_subject" translatable="false">Kothaboard %s crash report</string>
 
     <string name="star_title">Star on GitHub</string>
     <string name="star_summary">Helps other people find the project</string>

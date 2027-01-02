@@ -3,6 +3,8 @@
     <string name="url_developer" translatable="false">https://github.com/sh-bd</string>
     <string name="url_source" translatable="false">https://github.com/sh-bd/kothaboard</string>
     <string name="url_report" translatable="false">https://github.com/sh-bd/kothaboard/issues</string>
+    <!-- Crash reports go here. While it is empty, the app does not offer to send any. -->
+    <string name="crash_email" translatable="false">satirical_bolz@aleeas.com</string>
     <!-- A support row stays hidden while its link is empty. -->
     <string name="url_sponsor" translatable="false"></string>
     <string name="url_coffee" translatable="false"></string>

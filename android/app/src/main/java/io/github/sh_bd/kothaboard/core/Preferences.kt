@@ -53,12 +53,22 @@ class Preferences(context: Context) {
     // When the last text that the history has seen was copied.
     var lastCopy: Long
         get() = store.getLong(LAST_COPY, 0)
-        set(value) = store.edit().putLong(LAST_COPY, value).apply()
+        set(value) = put(LAST_COPY, value)
 
     // Android has shown its microphone question and the user said no.
     var microphoneRefused: Boolean
         get() = flag(MICROPHONE_REFUSED)
         set(value) = put(MICROPHONE_REFUSED, value)
+
+    // The crash the user dismissed on the keyboard, by its time.
+    var crashSeen: Long
+        get() = store.getLong(CRASH_SEEN, 0)
+        set(value) = put(CRASH_SEEN, value)
+
+    // The end of this app that was looked at last, for finding new crashes.
+    var lastExit: Long
+        get() = store.getLong(LAST_EXIT, 0)
+        set(value) = put(LAST_EXIT, value)
 
     private fun text(key: String, default: String) = store.getString(key, null) ?: default
 
@@ -67,6 +77,8 @@ class Preferences(context: Context) {
     private fun flag(key: String, default: Boolean = false) = store.getBoolean(key, default)
 
     private fun put(key: String, value: Boolean) = store.edit().putBoolean(key, value).apply()
+
+    private fun put(key: String, value: Long) = store.edit().putLong(key, value).apply()
 
     private companion object {
         const val DEFAULT_FIRST = "en"
@@ -80,6 +92,8 @@ class Preferences(context: Context) {
         const val RETURN_AFTER = "return_after"
         const val CLIP_HISTORY = "clip_history"
         const val LAST_COPY = "last_copy"
+        const val CRASH_SEEN = "crash_seen"
+        const val LAST_EXIT = "last_exit"
         const val MICROPHONE_REFUSED = "microphone_refused"
     }
 }
